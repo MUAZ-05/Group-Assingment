@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>UNIPLO | Future Wear</title>
+    <link rel="stylesheet" type="text/css" href="style.css">
+
+    <script type="text/javascript">
+        
+        // GLOBAL VARIABLES
+        var cart = []; 
+        var slideIndex = 1;
+        
+        // Track current slide for EVERY product separately
+        // Key is the ID of the slider container
+        var productIndices = {
+            'm1': 1, 'm2': 1, 'm3': 1,
+            'w1': 1, 'w2': 1, 'w3': 1,
+            's1': 1, 's2': 1, 's3': 1
+        };
+
+        // --- 1. THEME TOGGLE ---
+        function toggleTheme() {
+            var body = document.body;
+            var btn = document.getElementById('themeBtn');
+            if (body.className === "light-mode") {
+                body.className = "dark-mode";
+                btn.innerHTML = "☀️ Light Mode";
+            } else {
+                body.className = "light-mode";
+                btn.innerHTML = "🌙 Dark Mode";
+            }
+        }
+
+        // --- 2. PAGE NAVIGATION ---
+        function showPage(pageId) {
+            var sections = document.getElementsByClassName('page-section');
+            for (var i = 0; i < sections.length; i++) {
+                sections[i].style.display = 'none'; 
+            }
+            document.getElementById(pageId).style.display = 'block';
+            window.scrollTo(0, 0);
+            if (pageId == 'checkout-section') { renderCart(); }
+        }
+
+        // --- 3. HOMEPAGE MAIN SLIDER ---
+        function plusSlides(n) { showSlides(slideIndex += n); }
+        function showSlides(n) {
+            var i;
+            var slides = document.getElementsByClassName("slide");
+            if (n > slides.length) {slideIndex = 1}    
+            if (n < 1) {slideIndex = slides.length}
+            for (i = 0; i < slides.length; i++) { slides[i].style.display = "none"; }
+            slides[slideIndex-1].style.display = "block";  
+        }
+
+        // --- 4. INDIVIDUAL PRODUCT SLIDERS (NEW!) ---
+        function moveProductSlide(n, sliderId) {
+            var container = document.getElementById(sliderId);
+            var slides = container.getElementsByClassName("p-slide");
+            var newIndex = productIndices[sliderId] + n;
+
+            // Loop logic
+            if (newIndex > slides.length) { newIndex = 1; }
+            if (newIndex < 1) { newIndex = slides.length; }
+
+            // Save new index
+            productIndices[sliderId] = newIndex;
+
+            // Hide all, show new
+            for (var i = 0; i < slides.length; i++) { slides[i].style.display = "none"; }
+            slides[newIndex-1].style.display = "block";
+        }
+
+        // --- 5. ADD TO CART ---
+        function addToCart(productName, price, formId) {
+            var form = document.getElementById(formId);
+            var size = form.size.value;
+            var qty = parseInt(form.qty.value);
+            var color = "";
+            var shippingCost = 0;
+            var shippingType = "";
+
+            for (var i = 0; i < form.color.length; i++) {
+                if (form.color[i].checked) { color = form.color[i].value; break; }
+            }
+
+            if (form.shipping[0].checked) { shippingCost = 10; shippingType="Std"; }
+            else if (form.shipping[1].checked) { shippingCost = 25; shippingType="Exp"; }
+            else { alert("⚠️ Select shipping."); return; }
+
+            if (color == "") { alert("⚠️ Select color."); return; }
+            if (qty < 1 || isNaN(qty)) { alert("⚠️ Invalid qty."); return; }
+
+            var total = (price * qty) + shippingCost;
+            cart.push({ name: productName, size: size, color: color, qty: qty, ship: shippingCost, total: total });
+            
+            var go = confirm("✅ Added!\n" + productName + " (" + color + ")\nTotal: RM " + total.toFixed(2) + "\nGo to checkout?");
+            if(go) showPage('checkout-section');
+        }
+
+        // --- 6. CHECKOUT ---
+        function renderCart() {
+            var tableBody = document.getElementById("cart-body");
+            var grandTotal = 0;
+            var html = "";
+            if (cart.length == 0) {
+                tableBody.innerHTML = "<tr><td colspan='5' align='center'>Cart is empty.</td></tr>";
+                document.getElementById("grand-total").innerHTML = "RM 0.00";
+                return;
+            }
+            for (var i = 0; i < cart.length; i++) {
+                html += "<tr><td>" + cart[i].name + " (" + cart[i].size + ")</td><td>" + cart[i].color + "</td><td>" + cart[i].qty + "</td><td>RM " + cart[i].ship + "</td><td>RM " + cart[i].total.toFixed(2) + "</td></tr>";
+                grandTotal += cart[i].total;
+            }
+            tableBody.innerHTML = html;
+            document.getElementById("grand-total").innerHTML = "RM " + grandTotal.toFixed(2);
+        }
+
+        function placeOrder() {
+            if(cart.length == 0) alert("Cart empty!");
+            else { alert("Order Placed Successfully!"); cart = []; showPage('home-section'); }
+        }
+
+        function validateContact() { alert("Message Sent!"); }
+
+    </script>
+</head>
+<body class="light-mode" onload="showSlides(1)">
+
+    <table class="layout-table header-row">
+        <tr>
+            <td width="20%" align="center" style="padding: 15px;">
+                <span class="logo" onclick="showPage('home-section')" style="cursor:pointer;">UNI<span>PLO</span></span>
+            </td>
+            <td width="60%" align="center">
+                <span class="nav-link" onclick="showPage('home-section')">Home</span>
+                <span class="nav-link" onclick="showPage('men-section')">Men</span>
+                <span class="nav-link" onclick="showPage('women-section')">Women</span>
+                <span class="nav-link" onclick="showPage('shoes-section')">Shoes</span>
+                <span class="nav-link" onclick="showPage('about-section')">About</span>
+                <span class="nav-link" onclick="showPage('checkout-section')" style="color:red;">Checkout</span>
+            </td>
+            <td width="20%" align="center">
+                <button id="themeBtn" class="theme-btn" onclick="toggleTheme()">🌙 Dark Mode</button>
+            </td>
+        </tr>
+    </table>
+
+    <div id="home-section" class="page-section">
+        <div class="slider-container">
+            <div class="slide"><img src="Ads/ads.png"><div class="slide-content"><h1>NEW YEAR PROMOTIONS</h1></div></div> 
+            <div class="slide"><img src="Ads/NEW YEAR SALE.png"><div class="slide-content"><h1>YEAR END SALE</h1></div></div>
+            <a class="prev" onclick="plusSlides(-1)">&#10094;</a>
+            <a class="next" onclick="plusSlides(1)">&#10095;</a>
+        </div>
+        <table class="layout-table" style="padding:50px;">
+            <tr><td align="center"><br><h2>Welcome to UNIPLO</h2><p>Select a category.</p><br></td></tr>
+            <tr><td align="center"><button class="btn" onclick="showPage('men-section')">Shop Men</button> <button class="btn" onclick="showPage('women-section')">Shop Women</button> <button class="btn" onclick="showPage('shoes-section')">Shop Shoes</button></td></tr>
+        </table>
+    </div>
+
+    <div id="men-section" class="page-section">
+        <center><h1 style="color: var(--primary);">MEN'S COLLECTION</h1></center>
+        <table class="product-table">
+            <tr>
+                <td class="product-cell">
+                    <div class="product-slider" id="m1">
+                        <img src="Men/Half1.png" class="p-slide" style="display:block">
+                        <img src="Men/Half2.png" class="p-slide">
+                        <a class="prev-p" onclick="moveProductSlide(-1, 'm1')">&#10094;</a>
+                        <a class="next-p" onclick="moveProductSlide(1, 'm1')">&#10095;</a>
+                    </div>
+                    <h2>AirSense Jacket</h2><h3>RM 129.90</h3>
+                    <form id="mf1"><table width="100%"><tr><td><b>Size:</b> <select name="size"><option>S</option><option>M</option><option>L</option></select></td><td><b>Qty:</b> <input type="text" name="qty" value="1"></td></tr>
+                    <tr><td colspan="2"><b>Color:</b><br><input type="radio" name="color" value="Cream">Cream <input type="radio" name="color" value="Grey">Grey</td></tr>
+                    <tr><td colspan="2"><b>Ship:</b> <input type="radio" name="shipping">Std <input type="radio" name="shipping">Exp</td></tr>
+                    <tr><td colspan="2"><button type="button" class="btn" style="width:100%" onclick="addToCart('AirSense Jacket', 129.90, 'mf1')">Add to Cart</button></td></tr></table></form>
+                </td>
+                <td class="product-cell">
+                    <div class="product-slider" id="m2">
+                        <img src="Men/BlackJeans.jpg" class="p-slide" style="display:block">
+                        <img src="Men/RetroBlueJeans.jpg" class="p-slide">
+                        <img src="Men/LightBlueJeans.jpg" class="p-slide">
+                        <a class="prev-p" onclick="moveProductSlide(-1, 'm2')">&#10094;</a>
+                        <a class="next-p" onclick="moveProductSlide(1, 'm2')">&#10095;</a>
+                    </div>
+                    <h2>Violet Jeans</h2><h3>RM 89.90</h3>
+                    <form id="mf2"><table width="100%"><tr><td><b>Size:</b> <select name="size"><option>30</option><option>32</option><option>34</option></select></td><td><b>Qty:</b> <input type="text" name="qty" value="1"></td></tr>
+                    <tr><td colspan="2"><b>Color:</b><br><input type="radio" name="color" value="Black">Black <input type="radio" name="color" value="Retro Blue">Retro Blue<br><input type="radio" name="color" value="Light Blue">Light Blue</td></tr>
+                    <tr><td colspan="2"><b>Ship:</b> <input type="radio" name="shipping">Std <input type="radio" name="shipping">Exp</td></tr>
+                    <tr><td colspan="2"><button type="button" class="btn" style="width:100%" onclick="addToCart('Violet Jeans', 89.90, 'mf2')">Add to Cart</button></td></tr></table></form>
+                </td>
+                <td class="product-cell">
+                    <div class="product-slider" id="m3">
+                        <img src="Men/SweatpantFullBlack.jpg" class="p-slide" style="display:block">
+                        <img src="Men/SweatpantGrey.jpg" class="p-slide">
+                        <img src="Men/SweatpantBlack.jpg" class="p-slide">
+                        <a class="prev-p" onclick="moveProductSlide(-1, 'm3')">&#10094;</a>
+                        <a class="next-p" onclick="moveProductSlide(1, 'm3')">&#10095;</a>
+                    </div>
+                    <h2>Sweatpants</h2><h3>RM 89.90</h3>
+                    <form id="mf3"><table width="100%"><tr><td><b>Size:</b> <select name="size"><option>S</option><option>M</option><option>L</option></select></td><td><b>Qty:</b> <input type="text" name="qty" value="1"></td></tr>
+                    <tr><td colspan="2"><b>Color:</b><br><input type="radio" name="color" value="Black">Black <input type="radio" name="color" value="Grey">Grey<br><input type="radio" name="color" value="Black And White">Black And White</td></tr>
+                    <tr><td colspan="2"><b>Ship:</b> <input type="radio" name="shipping">Std <input type="radio" name="shipping">Exp</td></tr>
+                    <tr><td colspan="2"><button type="button" class="btn" style="width:100%" onclick="addToCart('Smart Pants', 89.90, 'mf3')">Add to Cart</button></td></tr></table></form>
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <div id="women-section" class="page-section">
+        <center><h1 style="color: var(--primary);">WOMEN'S COLLECTION</h1></center>
+        <table class="product-table">
+            <tr>
+                <td class="product-cell">
+                    <div class="product-slider" id="w1">
+                        <img src="Women/blouse1.png" class="p-slide" style="display:block">
+                        <img src="Women/blouse2.png" class="p-slide">
+                        <img src="Women/blouse3.png" class="p-slide">
+                        <img src="Women/blouse4.png" class="p-slide">
+                        <a class="prev-p" onclick="moveProductSlide(-1, 'w1')">&#10094;</a>
+                        <a class="next-p" onclick="moveProductSlide(1, 'w1')">&#10095;</a>
+                    </div>
+                    <h2>Rayon Blouse</h2><h3>RM 79.90</h3>
+                    <form id="wf1"><table width="100%"><tr><td><b>Size:</b> <select name="size"><option>S</option><option>M</option><option>L</option></select></td><td><b>Qty:</b> <input type="text" name="qty" value="1"></td></tr>
+                    <tr><td colspan="2"><b>Color:</b><br><input type="radio" name="color" value="White">White<input type="radio" name="color" value="Maroon">Maroon <br><input type="radio" name="color" value="Lilac">Lilac<input type="radio" name="color" value="Black">Black</td></tr>
+                    <tr><td colspan="2"><b>Ship:</b> <input type="radio" name="shipping">Std <input type="radio" name="shipping">Exp</td></tr>
+                    <tr><td colspan="2"><button type="button" class="btn" style="width:100%" onclick="addToCart('Rayon Blouse', 79.90, 'wf1')">Add to Cart</button></td></tr></table></form>
+                </td>
+                <td class="product-cell">
+                    <div class="product-slider" id="w2">
+                        <img src="Women/dress1.png" class="p-slide" style="display:block">
+                        <img src="Women/dress2.png" class="p-slide">
+                        <img src="Women/dress3.png" class="p-slide">
+                        <img src="Women/dress4.png" class="p-slide">
+                        <a class="prev-p" onclick="moveProductSlide(-1, 'w2')">&#10094;</a>
+                        <a class="next-p" onclick="moveProductSlide(1, 'w2')">&#10095;</a>
+                    </div>
+                    <h2>Floral Dress</h2><h3>RM 129.90</h3>
+                    <form id="wf2"><table width="100%"><tr><td><b>Size:</b> <select name="size"><option>S</option><option>M</option><option>L</option></select></td><td><b>Qty:</b> <input type="text" name="qty" value="1"></td></tr>
+                    <tr><td colspan="2"><b>Color:</b><br><input type="radio" name="color" value="Navy Blue">Navy Blue <input type="radio" name="color" value="Maroon">Maroon<br><input type="radio" name="color" value="Pink">Pink <input type="radio" name="color" value="White">White</td></tr>
+                    <tr><td colspan="2"><b>Ship:</b> <input type="radio" name="shipping">Std <input type="radio" name="shipping">Exp</td></tr>
+                    <tr><td colspan="2"><button type="button" class="btn" style="width:100%" onclick="addToCart('Floral Dress', 129.90, 'wf2')">Add to Cart</button></td></tr></table></form>
+                </td>
+                <td class="product-cell">
+                    <div class="product-slider" id="w3">
+                        <img src="Women/skirt1.png" class="p-slide" style="display:block">
+                        <img src="Women/skirt2.png" class="p-slide">
+                        <img src="Women/skirt3.png" class="p-slide">
+                        <img src="Women/skirt4.png" class="p-slide">
+                        <a class="prev-p" onclick="moveProductSlide(-1, 'w3')">&#10094;</a>
+                        <a class="next-p" onclick="moveProductSlide(1, 'w3')">&#10095;</a>
+                    </div>
+                    <h2>Pleated Skirt</h2><h3>RM 99.90</h3>
+                    <form id="wf3"><table width="100%"><tr><td><b>Size:</b> <select name="size"><option>S</option><option>M</option><option>L</option></select></td><td><b>Qty:</b> <input type="text" name="qty" value="1"></td></tr>
+                    <tr><td colspan="2"><b>Color:</b><br><input type="radio" name="color" value="Brown">Brown <input type="radio" name="color" value="Blue">Blue<br><input type="radio" name="color" value="Cream">Cream <input type="radio" name="color" value="white">White</td></tr>
+                    <tr><td colspan="2"><b>Ship:</b> <input type="radio" name="shipping">Std <input type="radio" name="shipping">Exp</td></tr>
+                    <tr><td colspan="2"><button type="button" class="btn" style="width:100%" onclick="addToCart('Pleated Skirt', 99.90, 'wf3')">Add to Cart</button></td></tr></table></form>
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <div id="shoes-section" class="page-section">
+        <center><h1 style="color: var(--primary);">FOOTWEAR</h1></center>
+        <table class="product-table">
+            <tr>
+                <td class="product-cell">
+                    <div class="product-slider" id="s1">
+                        <img src="Shoes/sneaker_black.jpeg" class="p-slide" style="display:block">
+                        <img src="Shoes/sneaker_blue.jpeg" class="p-slide">
+                        <img src="Shoes/sneaker_red.jpeg" class="p-slide">
+                        <img src="Shoes/sneakers_white.jpeg" class="p-slide">
+                        <a class="prev-p" onclick="moveProductSlide(-1, 's1')">&#10094;</a>
+                        <a class="next-p" onclick="moveProductSlide(1, 's1')">&#10095;</a>
+                    </div>
+                    <h2>Uniplo Sneakers</h2><h3>RM 59.90</h3>
+                    <form id="sf1"><table width="100%"><tr><td><b>Size:</b> <select name="size"><option>US 7</option><option>US 8</option><option>US 9</option></select></td><td><b>Qty:</b> <input type="text" name="qty" value="1"></td></tr>
+                    <tr><td colspan="2"><b>Color:</b><br><input type="radio" name="color" value="Black">Black <input type="radio" name="color" value="Blue">Blue<br><input type="radio" name="color" value="Red">Red<input type="radio" name="color" value="White">White</td></tr>
+                    <tr><td colspan="2"><b>Ship:</b> <input type="radio" name="shipping">Std <input type="radio" name="shipping">Exp</td></tr>
+                    <tr><td colspan="2"><button type="button" class="btn" style="width:100%" onclick="addToCart('Canvas Sneakers', 59.90, 'sf1')">Add to Cart</button></td></tr></table></form>
+                </td>
+                <td class="product-cell">
+                    <div class="product-slider" id="s2">
+                        <img src="Shoes/Men_faux_black.webp" class="p-slide" style="display:block">
+                        <img src="Shoes/MapleShoes.jpg" class="p-slide">
+                        <a class="prev-p" onclick="moveProductSlide(-1, 's2')">&#10094;</a>
+                        <a class="next-p" onclick="moveProductSlide(1, 's2')">&#10095;</a>
+                    </div>
+                    <h2>Urban Boots</h2><h3>RM 159.90</h3>
+                    <form id="sf2"><table width="100%"><tr><td><b>Size:</b> <select name="size"><option>US 7</option><option>US 8</option><option>US 9</option></select></td><td><b>Qty:</b> <input type="text" name="qty" value="1"></td></tr>
+                    <tr><td colspan="2"><b>Color:</b><br><input type="radio" name="color" value="Black">Black <input type="radio" name="color" value="Maple">Maple</td></tr>
+                    <tr><td colspan="2"><b>Ship:</b> <input type="radio" name="shipping">Std <input type="radio" name="shipping">Exp</td></tr>
+                    <tr><td colspan="2"><button type="button" class="btn" style="width:100%" onclick="addToCart('Urban Boots', 159.90, 'sf2')">Add to Cart</button></td></tr></table></form>
+                </td>
+                <td class="product-cell">
+                    <div class="product-slider" id="s3">
+                        <img src="Shoes/sandal_black_unisex.jpeg" class="p-slide" style="display:block">
+                        <img src="Shoes/sandal_lilac_unisex lilac.webp" class="p-slide">
+                        <img src="Shoes/sandal_unisex_pink.webp" class="p-slide">
+                        <img src="Shoes/sandal_unisex_yellow.jpeg" class="p-slide">
+                        <img src="Shoes/sandal_white_unisex.webp" class="p-slide">
+                        <a class="prev-p" onclick="moveProductSlide(-1, 's3')">&#10094;</a>
+                        <a class="next-p" onclick="moveProductSlide(1, 's3')">&#10095;</a>
+                    </div>
+                    <h2>Comfort Sandals</h2><h3>RM 49.90</h3>
+                    <form id="sf3"><table width="100%"><tr><td><b>Size:</b> <select name="size"><option>US 7</option><option>US 8</option><option>US 9</option></select></td><td><b>Qty:</b> <input type="text" name="qty" value="1"></td></tr>
+                    <tr><td colspan="2"><b>Color:</b><br><input type="radio" name="color" value="Black">Black <input type="radio" name="color" value="Lilac">Lilac<br><input type="radio" name="color" value="Pink">Pink <input type="radio" name="color" value="Yellow">Yellow<input type="radio" name="color" value="White">White</td></tr>
+                    <tr><td colspan="2"><b>Ship:</b> <input type="radio" name="shipping">Std <input type="radio" name="shipping">Exp</td></tr>
+                    <tr><td colspan="2"><button type="button" class="btn" style="width:100%" onclick="addToCart('Comfort Sandals', 49.90, 'sf3')">Add to Cart</button></td></tr></table></form>
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <div id="checkout-section" class="page-section">
+        <center><h1 style="margin-top: 50px; color: var(--primary);">CHECKOUT</h1></center>
+        <table style="width: 80%; margin: auto;"><tr><td width="60%" valign="top"><h2>Your Cart</h2><table class="checkout-table"><thead><tr><th>Item</th><th>Color</th><th>Qty</th><th>Ship</th><th>Total</th></tr></thead><tbody id="cart-body"></tbody><tfoot><tr><td colspan="4" align="right" class="total-row">GRAND TOTAL:</td><td class="total-row" id="grand-total">RM 0.00</td></tr></tfoot></table></td><td width="5%"></td><td width="35%" valign="top" style="background-color: rgba(106, 13, 173, 0.05); padding: 20px; border: 1px solid var(--primary);"><h2>Billing Details</h2><form><label>Full Name:</label><input type="text"><label>Address:</label><textarea rows="3"></textarea><label>Payment Method:</label><select><option>Credit Card</option><option>Online Banking (FPX)</option><option>Cash</option></select><br><br><button type="button" class="btn" style="width:100%;" onclick="placeOrder()">PLACE ORDER</button></form></td></tr></table>
+    </div>
+
+    <div id="about-section" class="page-section">
+        <center><h1 style="margin-top: 50px; color: var(--primary);">ABOUT UNIPLO</h1></center>
+        <table class="layout-table" style="width: 80%; margin: auto; background-color: var(--bg-color); box-shadow: var(--shadow); border: 1px solid var(--primary);"><tr><td width="50%" style="padding: 40px; vertical-align: top;"><h2 style="color: var(--primary);">Company Info</h2><p><b>UNIPLO</b> is a fashion brand dedicated to the color Purple.</p><br><h3>Why Choose Us?</h3><ul><li>Premium Materials</li><li>Affordable Pricing</li><li>Unique Purple Colorways</li></ul></td><td width="50%" style="padding: 40px;"><h2 style="color: var(--primary);">Contact Us</h2><form name="contactForm"><label><b>Name:</b></label><br><input type="text" name="username"><br><br><label><b>Message:</b></label><br><textarea name="message" rows="5"></textarea><br><br><button type="button" class="btn" style="width:100%;" onclick="validateContact()">SEND MESSAGE</button></form></td></tr></table>
+    </div>
+
+    <br><br><br><table class="layout-table" style="background-color: var(--primary); color: white; padding: 30px;"><tr><td align="center" style="padding: 20px;"><p>&copy; 2025 UNIPLO Co., Ltd. All rights reserved. | <a href="#" onclick="showPage('home-section')" style="color:white; text-decoration: underline;">Back to Top</a></p></td></tr></table>
+
+</body>
+</html>
